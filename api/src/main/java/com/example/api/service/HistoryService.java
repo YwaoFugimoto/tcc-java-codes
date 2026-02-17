@@ -32,9 +32,9 @@ public class HistoryService {
             history = new ArrayList<>();
         }
 
-        history.add(data);
-
-        objectMapper.writeValue(file, history);
-        System.out.println("Histórico salvo em " + file.getAbsolutePath());
+//        history.add(data);
+//
+//        objectMapper.writeValue(file, history);
+        System.out.println("Formula processada");
     }
 }
