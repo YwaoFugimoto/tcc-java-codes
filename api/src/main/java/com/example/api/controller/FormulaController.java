@@ -2,6 +2,7 @@ package com.example.api.controller;
 
 import com.example.api.dto.FormulaRequest;
 import com.example.api.model.ProcessedFormula;
+import com.example.api.model.ProcessedToken;
 import com.example.api.service.FormulaProcessing;
 import com.example.api.service.HistoryService;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,7 +31,7 @@ public class FormulaController {
     }
 
     @PostMapping("/process")
-    public ResponseEntity<?> processFormula(@RequestBody FormulaRequest request) {
+    public ResponseEntity<?> ProcessedToken(@RequestBody FormulaRequest request) {
         String formula = request.getFormula();
 
         if (formula == null || formula.trim().isEmpty()) {
@@ -37,10 +39,12 @@ public class FormulaController {
         }
 
         try {
-            String tokens = formulaService.processFormulaWithGrammar(formula);
+            List<String> tokens = formulaService.processFormulaWithGrammar(formula);
 
-            ProcessedFormula processedData = new ProcessedFormula(formula, tokens);
+            //ProcessedFormula processedData = new ProcessedFormula(formula, tokens);
+            ProcessedToken processedData = new ProcessedToken(tokens);
 
+            //historyService.appendToHistory(processedData);
             historyService.appendToHistory(processedData);
 
             return ResponseEntity.ok(processedData);
@@ -58,7 +62,7 @@ public class FormulaController {
             return ResponseEntity.badRequest().body("Arquivo vazio.");
         }
 
-        List<ProcessedFormula> processedList = new ArrayList<>();
+        List<ProcessedToken> processedList = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
 
             // List<String> lines = reader.lines().collect(Collectors.toList());
@@ -69,13 +73,15 @@ public class FormulaController {
                     continue; // Linha em branco
                 }
 
-                String tokens = formulaService.processFormulaWithGrammar(formula);
+                String tokens = String.valueOf(formulaService.processFormulaWithGrammar(formula));
 
-                ProcessedFormula processedData = new ProcessedFormula(formula, tokens);
+                //ProcessedFormula processedData = new ProcessedFormula(formula, tokens);
+                ProcessedToken  processedToken = new ProcessedToken(Collections.singletonList(tokens));
 
-                historyService.appendToHistory(processedData);
+                //historyService.appendToHistory(processedData);
+                historyService.appendToHistory(processedToken);
 
-                processedList.add(processedData);
+                processedList.add(processedToken);
             }
 
             return ResponseEntity.ok(processedList);
